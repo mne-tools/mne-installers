@@ -102,7 +102,7 @@ specs:
   - mne-nirs =0.7.3
   - mne-features =0.3.2
   - mne-rsa =1.0
-  - mne-rt =1.2.0
+  - mne-rt =1.2.0  # allow_outdated, 1.3 imports pactools lazily, and pactools then crashes on pyriemann.clustering, whose module __getattr__ returns None. Remove once pyriemann raises AttributeError there
   - mne-ari =0.1.2
   - mne-icalabel =0.10.0
   - mne-gui-addons =0.1=*_1
@@ -112,7 +112,7 @@ specs:
   - autoreject =0.5.2
   - antio =0.7.1
   - hedtools =1.3.0
-  - wfdb =4.3.1
+  - wfdb =5.10.0
   - meegkit =0.2.0
   - eeg_positions =2.1.2
   - curryreader =0.1.2
@@ -177,9 +177,9 @@ specs:
   - quantities =0.17.0
   - tinycss2 =1.4.0  # allow_outdated, the bleach css extra via nbconvert needs <1.5
   - decorator =5.3.2
-  - filelock =4.3.0
+  - filelock =4.3.2
   - lazy-loader =0.6
-  - packaging =26.3
+  - packaging =26.4
   - pooch =1.9.0
   - tqdm =4.70.1
   - h5py =3.16.0
@@ -190,7 +190,7 @@ specs:
   - threadpoolctl =3.8.0
   - scikit-learn =1.9.1
   - scikit-image =0.26.0  # from rsatoolbox
-  - imageio-ffmpeg =0.8.1
+  - imageio-ffmpeg =0.8.2
   - pandas =3.1.1
   - polars =2.1.0
   - numpy =2.5.5
@@ -210,7 +210,7 @@ specs:
   - darkdetect =0.8.0
   - qdarkstyle =3.2.3
   - numba =0.68.1
-  - cython =3.3.1
+  - cython =3.3.2
   - joblib =1.6.0
   # I/O
   - pyxdf =1.18.0
@@ -235,13 +235,13 @@ specs:
   - ipympl =0.10.0
   - qtpy =2.4.3
   - seaborn =0.13.2
-  - plotly =7.1.0
+  - plotly =7.2.0
   - vtk-base =9.7.2
   - vtk =9.7.2  # must match vtk-base
   - lightgbm =4.7.0  # from yasa
   - proj =9.9.0
   - ipywidgets =8.1.9
-  - pyvista =0.49.2
+  - pyvista =0.49.3
   - pyvistaqt =0.14.1
   - trame =3.13.2  # allow_outdated, mne 1.13.2 needs <4
   - trame-client =3.13.6  # allow_outdated, mne 1.13.2 needs <4
@@ -251,7 +251,7 @@ specs:
   - trame-server =3.15.0  # allow_outdated, mne 1.13.2 needs <4
   - trame-vtk =2.11.17
   - trame-vuetify =3.3.0
-  - pyvista-js =0.21.2
+  - pyvista-js =0.22.0
   - nest-asyncio2 =1.7.4
   - termcolor =3.3.0
   - defusedxml =0.7.1
@@ -271,7 +271,7 @@ specs:
   - pygments =2.21.0
   - psutil =7.2.2
   - memory_profiler =0.61.0
-  - gh =2.105.0
+  - gh =2.106.0
   - setuptools_scm =10.3.4
   - pytest =9.0.3  # allow_outdated, bugs with indirect=True
   - pytest-cov =7.1.0
@@ -280,7 +280,7 @@ specs:
   - pytest-timeout =2.4.0
   - pytest-xdist =3.8.0
   - pre-commit =4.7.0
-  - prek =0.5.11
+  - prek =0.5.12
   - ruff =0.16.10  # allow_outdated, 0.17.0 dropped its dist-info so pip sees it as missing (conda-forge/ruff-feedstock#361)
   - check-manifest =0.51
   - refleak =0.2.2
@@ -308,7 +308,7 @@ specs:
   - cibuildwheel =4.3.5
   - pybind11 =3.0.3  # allow_outdated, 3.1.0 constrains pybind11-abi ==12 but libmambapy needs ==11
   - click =8.4.1  # allow_outdated, conda-recipe-manager 0.10.6 needs <=8.4.1
-  - typer =0.29.2
+  - typer =0.29.3
   - typing-extensions =4.16.0
   - pyrefly =1.5.0
   - libffi =3.7.0
@@ -318,7 +318,7 @@ specs:
   - pydata-sphinx-theme =0.24.0
   - graphviz =14.1.2
   - python-graphviz =0.21
-  - selenium =4.53.0
+  - selenium =4.54.0
   - pysocks =1.7.1  # from selenium via the urllib3 socks extra
   - sphinx =9.2.0
   - sphinx-design =0.8.0
@@ -348,16 +348,16 @@ specs:
   - opencv =5.0.0=headless*_8  # [linux]  # allow_outdated, newest linux build on hdf5 1.14; same libmatio reason
   - tornado =6.6.1  # [not (osx and x86_64)]
   - tornado =6.5.8  # [osx and x86_64]  # allow_outdated, 6.6.1 has no osx-64 cp313 build
-  - ty =0.0.108
-  - uv =0.13.9
-  - python-uv =0.13.9  # uv dist-info for pip, must match uv
+  - ty =0.0.113
+  - uv =0.13.9  # allow_outdated, 0.13.10 on macOS needs zstd 1.6 but libarrow 26.0.x is still on zstd 1.5
+  - python-uv =0.13.9  # allow_outdated, uv dist-info for pip, must match uv
   - pythran =0.19.0  # [not win]  # pulls in clang, scipy
   - gfortran =16.2.0  # [not win]  # scipy
   - git =2.56.1  # [win]
   - make =4.4.1  # [win]
-  - pyobjc-core =13.0  # [osx]
-  - pyobjc-framework-Cocoa =13.0  # [osx]  # must match pyobjc-core
-  - pyobjc-framework-FSEvents =13.0  # [osx]  # must match pyobjc-core
+  - pyobjc-core =13.1  # [osx]
+  - pyobjc-framework-Cocoa =13.1  # [osx]  # must match pyobjc-core
+  - pyobjc-framework-FSEvents =13.1  # [osx]  # must match pyobjc-core
   # BLAS: Apple Silicon uses the reworked Accelerate, everything else OpenBLAS
   - libblas =3.11.0*=*newaccelerate  # [osx and arm64]
   - libblas =3.11.0*=*openblas  # [not (osx and arm64)]
