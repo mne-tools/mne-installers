@@ -171,11 +171,11 @@ Dependency pins live in the `specs` list in `construct.yaml`. Conventions:
   PySide6 rather than PyQt5. `check_installation.sh` asserts `qtpy.API_NAME == 'PySide6'`.
 
 The installer version (a new MNE-Python release) is set with
-`python tools/bump_version.py 1.14.0`, which updates `version:`, the install
+`python tools/bump_version.py X.Y.Z`, which updates `version:`, the install
 prefixes, `env_prompt`, the `mne` and `mne-installer-menu` pins, and
 `mne-installer-menu/recipe.yaml`; `tests/test_outdated.py` fails if they disagree.
-Usually `bump_mne.yml` opens this PR itself. Use `1.14.0_1` to rebuild a version
-that was already released (tagged `v1.14.0-post1`). Merging the PR builds the
+Usually `bump_mne.yml` opens this PR itself. Use `X.Y.Z_1` to rebuild a version
+that was already released (tagged `vX.Y.Z-post1`). Merging the PR builds the
 installers on `main` and creates a draft release from them, which a maintainer
 publishes by hand. The installer file names carry no version, so
 `https://github.com/mne-tools/mne-installers/releases/latest/download/MNE-Python-Linux.sh`
