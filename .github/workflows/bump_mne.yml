@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install packaging requests pyyaml
-      # test_outdated.py only reports a new mne once it is on the CDN, so the build can solve
+      # test_outdated.py only reports a new mne once it is in the repodata, so the build can solve
       - name: Look for a new mne release
         id: mne
         run: |

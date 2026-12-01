@@ -1,6 +1,8 @@
 """Look for outdated packages and suggest updates."""
 
 # %%
+import compression.zstd
+import functools
 import re
 import sys
 import time
@@ -152,40 +154,32 @@ def get_conda_json(package):
 SUBDIRS = ("noarch", "linux-64", "osx-64", "osx-arm64", "win-64")
 
 
-def on_cdn(basenames):
-    """Check that a version's files can really be downloaded, not just that they exist.
+@functools.cache
+def repodata_filenames(subdir):
+    """Get the package filenames in a conda-forge subdir's repodata.json."""
+    url = f"https://conda.anaconda.org/conda-forge/{subdir}/repodata.json.zst"
+    response = requests.get(url, timeout=300)
+    response.raise_for_status()
+    data = compression.zstd.decompress(response.content)
+    # Parsing the whole JSON (hundreds of MB) is slow, the package keys are all we need
+    return set(re.findall(rb'"([^"]+\.(?:conda|tar\.bz2))":\{', data))
 
-    Anaconda.org lists a file the moment it is uploaded, but conda cannot install it
-    until it reaches the CDN, which can lag by an hour or two. Bumping to such a
-    version makes the constructor run fail with PackagesNotFoundError, so we have to
-    ask the CDN rather than trusting the API listing.
+
+def in_repodata(basenames):
+    """Check that conda can see a version's files, not just that they were uploaded.
+
+    Anaconda.org lists a file the moment it is uploaded, and the file can be downloaded
+    soon after, but conda cannot install it until it is in the channel's repodata.json,
+    which can lag by an hour or more. Bumping to such a version makes the constructor
+    run fail with PackagesNotFoundError, so we have to ask the repodata.
     """
-    # One file per subdir is enough to tell a propagated upload from a fresh one
-    check = {}
+    # One file per subdir is enough, as some builds are later removed from the repodata
+    found = {}
     for basename in basenames:
-        check.setdefault(basename.split("/")[0], basename)
-    for subdir, basename in check.items():
-        if subdir not in SUBDIRS:
-            continue
-        url = f"https://conda.anaconda.org/conda-forge/{basename}"
-        for _ in range(3):  # retries
-            try:
-                status = requests.head(
-                    url, allow_redirects=True, timeout=30
-                ).status_code
-            except requests.exceptions.RequestException:
-                time.sleep(0.1)
-                continue
-            if status == 404:
-                return False
-            if status < 400:
-                break
-            time.sleep(0.1)
-        else:
-            # Treat an unclear answer the same as a missing one: the worst case is
-            # that we skip a bump and pick it up on the next run
-            return False
-    return True
+        subdir, filename = basename.split("/")
+        if subdir in SUBDIRS and not found.get(subdir):
+            found[subdir] = filename.encode() in repodata_filenames(subdir)
+    return all(found.values())
 
 
 # Check to make sure we have all packages we need
@@ -270,10 +264,10 @@ for package in packages:
     version = "0.0"
     for candidate in sorted(candidates, key=packaging.version.parse, reverse=True):
         # What we already build with is installable by definition, no need to ask
-        if candidate == package.version_spec or on_cdn(candidates[candidate]):
+        if candidate == package.version_spec or in_repodata(candidates[candidate]):
             version = candidate
             break
-        print(f"  {package.name.ljust(LJUST)} … {candidate} not on the CDN yet")
+        print(f"  {package.name.ljust(LJUST)} … {candidate} not in repodata yet")
 
     assert version != "0.0", f"Did not find a valid version for {package.name}"
 
