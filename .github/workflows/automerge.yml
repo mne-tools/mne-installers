@@ -12,7 +12,8 @@ permissions:
 jobs:
   autobot:
     runs-on: ubuntu-latest
-    if: (github.event.pull_request.user.login == 'dependabot[bot]' || github.event.pull_request.user.login == 'pre-commit-ci[bot]' || github.event.pull_request.user.login == 'mne-bot') && github.repository == 'mne-tools/mne-installers'
+    # bot/bump-mne is merged by a human because merging it creates a release (bump_mne.yml)
+    if: (github.event.pull_request.user.login == 'dependabot[bot]' || github.event.pull_request.user.login == 'pre-commit-ci[bot]' || github.event.pull_request.user.login == 'mne-bot') && github.event.pull_request.head.ref != 'bot/bump-mne' && github.repository == 'mne-tools/mne-installers'
     steps:
       - name: Enable auto-merge for bot PRs
         run: gh pr merge --auto --squash "$PR_URL"

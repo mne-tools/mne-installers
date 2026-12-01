@@ -31,7 +31,6 @@ match sys.platform:
 recipe_dir = pathlib.Path(__file__).parents[1] / "recipes" / "mne-python"
 construct_yaml_path = recipe_dir / "construct.yaml"
 params = yaml.safe_load(construct_yaml_path.read_text(encoding="utf-8"))
-installer_version = params["version"]
 specs = params["specs"]
 construct_lines = construct_yaml_path.read_text("utf-8").splitlines()
 del params
@@ -54,7 +53,7 @@ for spec in specs:
 assert len(want_versions) > 50, want_versions  # lots of packages with version specs
 
 # Extract versions from created environment
-fname = dir_ / f"MNE-Python-{installer_version}-{sys_name}{sys_ext}.env.json"
+fname = dir_ / f"MNE-Python-{sys_name}{sys_ext}.env.json"
 assert fname.is_file(), f"{fname=}\n" + "\n".join(str(d) for d in dir_.iterdir())
 env_json = json.loads(fname.read_text(encoding="utf-8"))
 got_versions = dict()

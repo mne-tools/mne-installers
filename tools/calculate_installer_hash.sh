@@ -4,7 +4,7 @@ set -eo pipefail
 
 shopt -s nullglob  # Fail if the following pattern yields no results
 echo "Finding matches"
-matches=(MNE-Python-*-*.*)
+matches=(MNE-Python-*.*)
 echo "Extracting fname"
 installer_fname="${matches[0]}"
 echo "Found name: ${installer_fname}"

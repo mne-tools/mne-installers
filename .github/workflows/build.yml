@@ -320,10 +320,39 @@ jobs:
     needs: [build_macos, build_linux, build_windows, test_macos, test_linux, test_windows]
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
     defaults:
       run:
         shell: bash -el {0}
     steps:
+      - uses: actions/checkout@v7
+      - run: ./tools/extract_version.sh
+      # A tag push releases that tag. A push to main releases a new version: it tags
+      # the commit (which does not trigger another run, as GITHUB_TOKEN made it) and
+      # makes a draft release, to be published by hand. When the tag already exists
+      # on another commit, nothing is released, so ordinary pushes to main are not.
+      - name: Choose the tag to release
+        id: tag
+        run: |
+          TAG=""
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            TAG="$GITHUB_REF_NAME"
+          elif [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF_NAME" == "main" ]]; then
+            TAG="v${MNE_INSTALLER_VERSION%_*}"  # 1.14.0_0 -> v1.14.0
+            BUILD="${MNE_INSTALLER_VERSION##*_}"
+            if [[ "$BUILD" != "0" ]]; then
+              TAG="${TAG}-post${BUILD}"  # 1.14.0_1 -> v1.14.0-post1
+            fi
+            REMOTE=$(git ls-remote origin "refs/tags/$TAG")  # "<sha>\trefs/tags/<tag>" or ""
+            if [[ "$REMOTE" == "" ]]; then
+              git tag "$TAG"
+              git push origin "$TAG"
+            elif [[ "${REMOTE%%$'\t'*}" != "$GITHUB_SHA" ]]; then  # same SHA: rerun of this release
+              TAG=""
+            fi
+          fi
+          echo "tag=$TAG" | tee -a $GITHUB_OUTPUT
       # These names should correspond to MNE_INSTALLER_NAME (plus JSONs) in tools/extract_version.sh
       - uses: actions/download-artifact@v8
         with:
@@ -335,6 +364,30 @@ jobs:
         with:
           artifacts: "MNE-Python-*.*"
           token: ${{ secrets.GITHUB_TOKEN }}
+          tag: ${{ steps.tag.outputs.tag }}
+          draft: ${{ github.ref_type != 'tag' }}
           allowUpdates: true
+          omitDraftDuringUpdate: true  # never unpublish a release
           generateReleaseNotes: true
-        if: github.ref_type == 'tag'
+        if: steps.tag.outputs.tag != ''
+
+  # Open an issue when the signed and notarized build on main fails
+  notify:
+    name: Report failure
+    needs: [build_local, build_macos, build_linux, build_windows, test_macos, test_linux, test_windows, release]
+    if: failure() && github.event_name == 'push' && github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: "Build failed on main"
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - run: |
+          OPEN=$(gh issue list --state open --search "$TITLE in:title" --json title --jq 'map(select(.title == env.TITLE)) | length')
+          if [[ "$OPEN" == "0" ]]; then
+            gh issue create --title "$TITLE" --body "See $RUN_URL"
+          fi

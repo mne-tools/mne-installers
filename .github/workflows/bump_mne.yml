@@ -1,0 +1,67 @@
+name: MNE-Python release bump
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+on:  # yamllint disable-line rule:truthy
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    if: github.repository == 'mne-tools/mne-installers'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash -el {0}
+    env:
+      GH_TOKEN: ${{ secrets.MNE_BOT_TOKEN }}
+      BRANCH: bot/bump-mne
+    steps:
+      # The bot token makes the push trigger CI, as in update_deps.yml
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.MNE_BOT_TOKEN }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install packaging requests pyyaml
+      # test_outdated.py only reports a new mne once it is in the repodata, so the build can solve
+      - name: Look for a new mne release
+        id: mne
+        run: |
+          python -u tests/test_outdated.py mne > outdated.log || true
+          cat outdated.log
+          echo "version=$(sed -n 's/^New mne release: //p' outdated.log)" | tee -a $GITHUB_OUTPUT
+      # Not auto-merged (see automerge.yml): merging builds the release, see build.yml
+      - name: Open or update the mne-bot PR
+        if: steps.mne.outputs.version != ''
+        env:
+          VERSION: ${{ steps.mne.outputs.version }}
+        run: |
+          TITLE="Update to MNE-Python $VERSION"
+          if [[ "$(gh pr list --head "$BRANCH" --state open --json title --jq '.[0].title')" == "$TITLE" ]]; then
+            echo "Already open"
+            exit 0  # pushing again would restart the hours-long CI build
+          fi
+          git checkout -- recipes/mne-python/construct.yaml  # only the bump, not other updates
+          python tools/bump_version.py "$VERSION"
+          git config user.name "mne-bot"
+          git config user.email "50266005+mne-bot@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -am "$TITLE"
+          git push --force origin "$BRANCH"
+          BODY="Merging this builds and signs the installers on \`main\` and creates a draft release from them, to be published by hand."
+          PR_URL=$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url')
+          if [[ -z "$PR_URL" ]]; then
+            PR_URL=$(gh pr create --head "$BRANCH" --title "$TITLE" --body "$BODY")
+          else
+            # REST rather than `gh pr edit`, whose GraphQL query needs read:org
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/${PR_URL##*/}" -f title="$TITLE" --silent
+          fi
+          echo "PR: $PR_URL" >> $GITHUB_STEP_SUMMARY

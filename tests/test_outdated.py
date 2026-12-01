@@ -1,6 +1,8 @@
 """Look for outdated packages and suggest updates."""
 
 # %%
+import compression.zstd
+import functools
 import re
 import sys
 import time
@@ -42,6 +44,15 @@ for line in lines:
 lines = [line[2:] for line in lines]
 specs = yaml.safe_load(recipe)["specs"]
 assert len(specs) == len(lines), f"{len(specs)=} != {len(lines)=}"
+# tools/bump_version.py sets the version in all of these places, make sure they agree
+installer_version = yaml.safe_load(recipe)["version"]
+got = set(re.findall(r"[0-9]+\.[0-9]+\.[0-9]+_[0-9]+", recipe))
+assert got == {installer_version}, f"{installer_version=} but recipe has {got}"
+menu_recipe_path = recipe_dir.parents[1] / "mne-installer-menu" / "recipe.yaml"
+menu_recipe = menu_recipe_path.read_text(encoding="utf-8")
+got = set(re.findall(r"^  - mne(?:-installer-menu)? =([^=]+)=", recipe, re.MULTILINE))
+got |= set(re.findall(r'^  version: "(.+)"$', menu_recipe, re.MULTILINE))
+assert got == {installer_version.split("_")[0]}, f"{installer_version=} but {got=}"
 LJUST = 25
 
 
@@ -143,40 +154,32 @@ def get_conda_json(package):
 SUBDIRS = ("noarch", "linux-64", "osx-64", "osx-arm64", "win-64")
 
 
-def on_cdn(basenames):
-    """Check that a version's files can really be downloaded, not just that they exist.
+@functools.cache
+def repodata_filenames(subdir):
+    """Get the package filenames in a conda-forge subdir's repodata.json."""
+    url = f"https://conda.anaconda.org/conda-forge/{subdir}/repodata.json.zst"
+    response = requests.get(url, timeout=300)
+    response.raise_for_status()
+    data = compression.zstd.decompress(response.content)
+    # Parsing the whole JSON (hundreds of MB) is slow, the package keys are all we need
+    return set(re.findall(rb'"([^"]+\.(?:conda|tar\.bz2))":\{', data))
 
-    Anaconda.org lists a file the moment it is uploaded, but conda cannot install it
-    until it reaches the CDN, which can lag by an hour or two. Bumping to such a
-    version makes the constructor run fail with PackagesNotFoundError, so we have to
-    ask the CDN rather than trusting the API listing.
+
+def in_repodata(basenames):
+    """Check that conda can see a version's files, not just that they were uploaded.
+
+    Anaconda.org lists a file the moment it is uploaded, and the file can be downloaded
+    soon after, but conda cannot install it until it is in the channel's repodata.json,
+    which can lag by an hour or more. Bumping to such a version makes the constructor
+    run fail with PackagesNotFoundError, so we have to ask the repodata.
     """
-    # One file per subdir is enough to tell a propagated upload from a fresh one
-    check = {}
+    # One file per subdir is enough, as some builds are later removed from the repodata
+    found = {}
     for basename in basenames:
-        check.setdefault(basename.split("/")[0], basename)
-    for subdir, basename in check.items():
-        if subdir not in SUBDIRS:
-            continue
-        url = f"https://conda.anaconda.org/conda-forge/{basename}"
-        for _ in range(3):  # retries
-            try:
-                status = requests.head(
-                    url, allow_redirects=True, timeout=30
-                ).status_code
-            except requests.exceptions.RequestException:
-                time.sleep(0.1)
-                continue
-            if status == 404:
-                return False
-            if status < 400:
-                break
-            time.sleep(0.1)
-        else:
-            # Treat an unclear answer the same as a missing one: the worst case is
-            # that we skip a bump and pick it up on the next run
-            return False
-    return True
+        subdir, filename = basename.split("/")
+        if subdir in SUBDIRS and not found.get(subdir):
+            found[subdir] = filename.encode() in repodata_filenames(subdir)
+    return all(found.values())
 
 
 # Check to make sure we have all packages we need
@@ -229,8 +232,11 @@ missing = sorted(
 
 outdated = []
 not_found = []
+new_mne = None
 for package in packages:
     if package.version_spec is None:
+        continue
+    if sys.argv[1:] and package.name not in sys.argv[1:]:  # e.g. bump_mne.yml
         continue
 
     try:
@@ -258,10 +264,10 @@ for package in packages:
     version = "0.0"
     for candidate in sorted(candidates, key=packaging.version.parse, reverse=True):
         # What we already build with is installable by definition, no need to ask
-        if candidate == package.version_spec or on_cdn(candidates[candidate]):
+        if candidate == package.version_spec or in_repodata(candidates[candidate]):
             version = candidate
             break
-        print(f"  {package.name.ljust(LJUST)} … {candidate} not on the CDN yet")
+        print(f"  {package.name.ljust(LJUST)} … {candidate} not in repodata yet")
 
     assert version != "0.0", f"Did not find a valid version for {package.name}"
 
@@ -278,6 +284,9 @@ for package in packages:
         mismatch = f"{package.version_spec} < {package.version_conda_forge}"
         if package.allow_outdated:
             print(f"  {package.name.ljust(LJUST)} ✓ allowed  {mismatch}")
+        elif package.name == "mne":  # a release, bumped by bump_mne.yml instead
+            print(f"  {package.name.ljust(LJUST)} ✓ release  {mismatch}")
+            new_mne = package.version_conda_forge
         else:
             print(f"* {package.name.ljust(LJUST)} ✗ OUTDATED {mismatch}")
             outdated.append(package)
@@ -285,6 +294,8 @@ for package in packages:
         print(f"  {package.name.ljust(LJUST)} ✓")
 
 exit_code = 0
+if new_mne:  # parsed by bump_mne.yml
+    print(f"\nNew mne release: {new_mne}")
 if not_found:
     print(f"\n{len(not_found)} packages not found on conda-forge:\n")
     print("\n".join(f" * {package.name}" for package in not_found))
