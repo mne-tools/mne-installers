@@ -231,8 +231,8 @@ specs:
   # matplotilb is just matplotlib-base, tornado, and pyqt
   # https://github.com/conda-forge/matplotlib-feedstock/blob/main/recipe/meta.yaml
   - matplotlib-base =3.11.2
-  - pyside6 =6.12.1
-  - pcre2 =10.47  # allow_outdated, libglib (via graphviz) still needs pcre2 <10.48
+  - pyside6 =6.12.0  # allow_outdated, 6.12.1 needs pcre2 10.49, which conflicts with graphviz 14.1.2 and on Linux also with fsleyes via wxpython and gtk3
+  - pcre2 =10.47  # allow_outdated, held back with pyside6 6.12.0, see above
   - ipympl =0.10.0
   - qtpy =2.4.3
   - seaborn =0.13.2
@@ -311,7 +311,7 @@ specs:
   - click =8.4.1  # allow_outdated, conda-recipe-manager 0.10.6 needs <=8.4.1
   - typer =0.29.3
   - typing-extensions =4.16.0
-  - pyrefly =1.5.1
+  - pyrefly =1.5.0  # allow_outdated, 1.5.1 has no osx-64 build
   - libffi =3.7.0
   # Doc building
   - docutils =0.22.4  # allow_outdated, sphinx 9.2.0 needs docutils <0.23
