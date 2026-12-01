@@ -113,7 +113,7 @@ specs:
   - autoreject =0.5.2
   - antio =0.7.1
   - hedtools =1.3.0
-  - wfdb =5.10.0
+  - wfdb =5.12.0
   - meegkit =0.2.0
   - eeg_positions =2.1.2
   - curryreader =0.1.2
@@ -192,7 +192,7 @@ specs:
   - scikit-learn =1.9.1
   - scikit-image =0.26.0  # from rsatoolbox
   - imageio-ffmpeg =0.8.2
-  - pandas =3.1.1
+  - pandas =3.1.2
   - polars =2.1.0
   - numpy =2.5.5
   - scipy =1.18.1
@@ -231,7 +231,7 @@ specs:
   # matplotilb is just matplotlib-base, tornado, and pyqt
   # https://github.com/conda-forge/matplotlib-feedstock/blob/main/recipe/meta.yaml
   - matplotlib-base =3.11.2
-  - pyside6 =6.12.0
+  - pyside6 =6.12.1
   - pcre2 =10.47  # allow_outdated, libglib (via graphviz) still needs pcre2 <10.48
   - ipympl =0.10.0
   - qtpy =2.4.3
@@ -311,7 +311,7 @@ specs:
   - click =8.4.1  # allow_outdated, conda-recipe-manager 0.10.6 needs <=8.4.1
   - typer =0.29.3
   - typing-extensions =4.16.0
-  - pyrefly =1.5.0
+  - pyrefly =1.5.1
   - libffi =3.7.0
   # Doc building
   - docutils =0.22.4  # allow_outdated, sphinx 9.2.0 needs docutils <0.23
@@ -349,7 +349,7 @@ specs:
   - opencv =5.0.0=headless*_8  # [linux]  # allow_outdated, newest linux build on hdf5 1.14; same libmatio reason
   - tornado =6.6.1  # [not (osx and x86_64)]
   - tornado =6.5.8  # [osx and x86_64]  # allow_outdated, 6.6.1 has no osx-64 cp313 build
-  - ty =0.0.113
+  - ty =0.0.115
   - uv =0.13.9  # allow_outdated, 0.13.10 on macOS needs zstd 1.6 but libarrow 26.0.x is still on zstd 1.5
   - python-uv =0.13.9  # allow_outdated, uv dist-info for pip, must match uv
   - pythran =0.19.0  # [not win]  # pulls in clang, scipy
