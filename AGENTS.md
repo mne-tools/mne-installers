@@ -133,8 +133,11 @@ in hours and every added check runs several times per PR.
   BLAS, notebooks, GUIs), plus `test_outdated.py`, which runs in a plain environment
   and compares pins in `construct.yaml` against conda-forge.
 - `.github/workflows/` — `build.yml` builds and tests all installers on every PR and
-  push, and creates a GitHub release on tag pushes; `update_deps.yml` runs
-  `test_outdated.py` weekly and opens a bot PR; `automerge.yml` merges bot PRs when
+  push, creates a GitHub release on tag pushes, creates a draft release when a push to
+  `main` carries a version that has no tag yet, and opens an issue when a build on
+  `main` fails; `update_deps.yml` runs `test_outdated.py` weekly and opens a bot PR;
+  `bump_mne.yml` opens a bot PR running `tools/bump_version.py` when a new `mne` is
+  installable from conda-forge; `automerge.yml` merges bot PRs except that one when
   green.
 
 ## Common tasks
@@ -142,7 +145,8 @@ in hours and every added check runs several times per PR.
 Dependency pins live in the `specs` list in `construct.yaml`. Conventions:
 
 - Every package is pinned to an exact version. The weekly `update_deps.yml` job bumps
-  them automatically via `tests/test_outdated.py`.
+  them automatically via `tests/test_outdated.py`, except `mne`, which only changes
+  with the installer version (see below).
 - To hold a package back on purpose, append `# allow_outdated` (with a reason) to its
   line so the updater skips it. Roll back a single pin this way rather than reverting a
   whole update PR.
@@ -166,11 +170,17 @@ Dependency pins live in the `specs` list in `construct.yaml`. Conventions:
 - Spyder is installed as `spyder-base`, not `spyder`, so that the Qt binding stays
   PySide6 rather than PyQt5. `check_installation.sh` asserts `qtpy.API_NAME == 'PySide6'`.
 
-Bumping the installer version (a new MNE-Python release) means changing the `version:`
-line **and** every hard-coded `1.X.Y_0` occurrence in `construct.yaml` (default
-prefixes, `installer_filename`, `env_prompt`), as the comment at the top of the file
-notes. Check with `grep -n "1\.13\.2" recipes/mne-python/construct.yaml` (substituting
-the old version).
+The installer version (a new MNE-Python release) is set with
+`python tools/bump_version.py 1.14.0`, which updates `version:`, the install
+prefixes, `env_prompt`, the `mne` and `mne-installer-menu` pins, and
+`mne-installer-menu/recipe.yaml`; `tests/test_outdated.py` fails if they disagree.
+Usually `bump_mne.yml` opens this PR itself. Use `1.14.0_1` to rebuild a version
+that was already released (tagged `v1.14.0-post1`). Merging the PR builds the
+installers on `main` and creates a draft release from them, which a maintainer
+publishes by hand. The installer file names carry no version, so
+`https://github.com/mne-tools/mne-installers/releases/latest/download/MNE-Python-Linux.sh`
+(and likewise `MNE-Python-macOS_Intel.pkg`, `MNE-Python-macOS_M1.pkg`,
+`MNE-Python-Windows.exe`) always points at the latest published release.
 
 ## Building and testing locally
 

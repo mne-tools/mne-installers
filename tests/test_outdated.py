@@ -42,6 +42,15 @@ for line in lines:
 lines = [line[2:] for line in lines]
 specs = yaml.safe_load(recipe)["specs"]
 assert len(specs) == len(lines), f"{len(specs)=} != {len(lines)=}"
+# tools/bump_version.py sets the version in all of these places, make sure they agree
+installer_version = yaml.safe_load(recipe)["version"]
+got = set(re.findall(r"[0-9]+\.[0-9]+\.[0-9]+_[0-9]+", recipe))
+assert got == {installer_version}, f"{installer_version=} but recipe has {got}"
+menu_recipe_path = recipe_dir.parents[1] / "mne-installer-menu" / "recipe.yaml"
+menu_recipe = menu_recipe_path.read_text(encoding="utf-8")
+got = set(re.findall(r"^  - mne(?:-installer-menu)? =([^=]+)=", recipe, re.MULTILINE))
+got |= set(re.findall(r'^  version: "(.+)"$', menu_recipe, re.MULTILINE))
+assert got == {installer_version.split("_")[0]}, f"{installer_version=} but {got=}"
 LJUST = 25
 
 
@@ -229,8 +238,11 @@ missing = sorted(
 
 outdated = []
 not_found = []
+new_mne = None
 for package in packages:
     if package.version_spec is None:
+        continue
+    if sys.argv[1:] and package.name not in sys.argv[1:]:  # e.g. bump_mne.yml
         continue
 
     try:
@@ -278,6 +290,9 @@ for package in packages:
         mismatch = f"{package.version_spec} < {package.version_conda_forge}"
         if package.allow_outdated:
             print(f"  {package.name.ljust(LJUST)} ✓ allowed  {mismatch}")
+        elif package.name == "mne":  # a release, bumped by bump_mne.yml instead
+            print(f"  {package.name.ljust(LJUST)} ✓ release  {mismatch}")
+            new_mne = package.version_conda_forge
         else:
             print(f"* {package.name.ljust(LJUST)} ✗ OUTDATED {mismatch}")
             outdated.append(package)
@@ -285,6 +300,8 @@ for package in packages:
         print(f"  {package.name.ljust(LJUST)} ✓")
 
 exit_code = 0
+if new_mne:  # parsed by bump_mne.yml
+    print(f"\nNew mne release: {new_mne}")
 if not_found:
     print(f"\n{len(not_found)} packages not found on conda-forge:\n")
     print("\n".join(f" * {package.name}" for package in not_found))
