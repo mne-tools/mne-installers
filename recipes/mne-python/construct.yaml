@@ -78,7 +78,7 @@ channels:
   # TODO: ⛔️ ⛔️ ⛔️ DEV BUILDS STOP: COMMENT OUT BEFORE RELEASE! ⛔️ ⛔️ ⛔️
 specs:
   # Python
-  - pip =26.2.2
+  - pip =26.3
   - wheel =0.48.0
   - conda =26.10.0
   - mamba =2.10.0
@@ -113,7 +113,7 @@ specs:
   - autoreject =0.5.2
   - antio =0.7.1
   - hedtools =1.3.0
-  - wfdb =5.12.0
+  - wfdb =6.1.0
   - meegkit =0.2.0
   - eeg_positions =2.1.2
   - curryreader =0.1.2
@@ -134,7 +134,7 @@ specs:
   - pybispectra =1.3.2
   # Microstates
   - mne-microstates =0.3
-  - pycrostates =0.6.1
+  - pycrostates =0.7.0
   # OpenNeuro.org data access
   - openneuro-py =2026.9.1
   # sleep staging
@@ -146,7 +146,7 @@ specs:
   # other
   - pyriemann =0.12
   - pyprep =0.10.0
-  - python-picard =0.8.1
+  - python-picard =0.8.3
   - jamica =0.3.0
   - pybv =0.8.1
   - pymef =1.4.8
@@ -178,7 +178,7 @@ specs:
   - quantities =0.17.0
   - tinycss2 =1.4.0  # allow_outdated, the bleach css extra via nbconvert needs <1.5
   - decorator =5.3.2
-  - filelock =4.3.2
+  - filelock =4.3.3
   - lazy-loader =0.6
   - packaging =26.4
   - pooch =1.9.0
@@ -197,9 +197,9 @@ specs:
   - numpy =2.5.5
   - scipy =1.18.1
   - jupyter =1.1.1
-  - notebook =7.6.5
+  - notebook =7.6.6
   - nbconvert =7.17.2
-  - jupyterlab =4.6.6
+  - jupyterlab =4.6.7
   - ipykernel =7.2.0  # allow_outdated, spyder-kernels 3.2.0a1 needs <7.3
   - spyder-kernels =3.2.0a1
   # spyder-base rather than spyder: the `spyder` output pins pyqt 5.15 and
@@ -272,7 +272,7 @@ specs:
   - pygments =2.21.0
   - psutil =7.2.2
   - memory_profiler =0.61.0
-  - gh =2.106.0
+  - gh =2.106.1
   - setuptools_scm =10.3.4
   - pytest =9.0.3  # allow_outdated, bugs with indirect=True
   - pytest-cov =7.1.0
@@ -281,7 +281,7 @@ specs:
   - pytest-timeout =2.4.0
   - pytest-xdist =3.8.0
   - pre-commit =4.7.0
-  - prek =0.5.12
+  - prek =0.6.0
   - ruff =0.16.10  # allow_outdated, 0.17.0 dropped its dist-info so pip sees it as missing (conda-forge/ruff-feedstock#361)
   - check-manifest =0.51
   - refleak =0.2.2
@@ -299,7 +299,7 @@ specs:
   - conda-recipe-manager =0.10.6
   - conda-build =26.9.1
   - rattler-build =0.81.0
-  - conda-smithy =2026.11.6
+  - conda-smithy =2026.12.2
   - menuinst =2.5.2
   - cmake =4.5.1  # scipy
   - pkg-config =0.29.2
@@ -328,8 +328,8 @@ specs:
   - sphinx-copybutton =0.5.2
   - sphinxcontrib-youtube =1.5.0
   - sphinxcontrib-towncrier =0.5.0a0
-  - intersphinx-registry =0.2611.10
-  - jupyterlite =0.8.7
+  - intersphinx-registry =0.2612.2
+  - jupyterlite =0.8.8
   - jupyterlite-pyodide-kernel =0.8.7
   - pyodide-lock =0.2.1  # jupyterlite-pyodide-kernel lock
   - jupyterlite-sphinx =0.23.0
@@ -347,9 +347,9 @@ specs:
   - opencv =5.1.0  # [osx]
   - opencv =5.0.0  # [win]  # allow_outdated, until libmatio, via openmeeg, has hdf5 2 builds on win-64
   - opencv =5.0.0=headless*_8  # [linux]  # allow_outdated, newest linux build on hdf5 1.14; same libmatio reason
-  - tornado =6.6.1  # [not (osx and x86_64)]
+  - tornado =6.6.2  # [not (osx and x86_64)]
   - tornado =6.5.8  # [osx and x86_64]  # allow_outdated, 6.6.1 has no osx-64 cp313 build
-  - ty =0.0.115
+  - ty =1.2.0
   - uv =0.13.9  # allow_outdated, 0.13.10 on macOS needs zstd 1.6 but libarrow 26.0.x is still on zstd 1.5
   - python-uv =0.13.9  # allow_outdated, uv dist-info for pip, must match uv
   - pythran =0.19.0  # [not win]  # pulls in clang, scipy

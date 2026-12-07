@@ -3,7 +3,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.number }}-${{ github.event.ref }}
   cancel-in-progress: true
 
-on: pull_request_target  # yamllint disable-line rule:truthy
+on: pull_request  # yamllint disable-line rule:truthy
 
 permissions:
   contents: write
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   autobot:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     # bot/bump-mne is merged by a human because merging it creates a release (bump_mne.yml)
     if: (github.event.pull_request.user.login == 'dependabot[bot]' || github.event.pull_request.user.login == 'pre-commit-ci[bot]' || github.event.pull_request.user.login == 'mne-bot') && github.event.pull_request.head.ref != 'bot/bump-mne' && github.repository == 'mne-tools/mne-installers'
     steps:
