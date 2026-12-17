@@ -247,7 +247,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-24.04]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     env:
@@ -269,7 +269,7 @@ jobs:
           path: ${{ env.MNE_INSTALLER_JSON_NAME }}
           archive: false
         # upload just one for each installer version
-        if: matrix.os == 'ubuntu-24.04'
+        if: matrix.os == 'ubuntu-latest'
       - uses: pyvista/setup-headless-display-action@main
         with:
           qt: true
@@ -283,7 +283,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025]  # windows-2022 is way slower and never showed any different behavior
+        os: [windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 80
     env:
@@ -308,7 +308,7 @@ jobs:
           path: ${{ env.MNE_INSTALLER_JSON_NAME }}
           archive: false
         # upload just one for each installer version
-        if: matrix.os == 'windows-2025'
+        if: matrix.os == 'windows-latest'
       - uses: pyvista/setup-headless-display-action@main
         with:
           qt: true
