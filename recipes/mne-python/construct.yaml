@@ -302,7 +302,7 @@ specs:
   - abi3audit =0.0.26
   - cibuildwheel =4.4.0
   - pybind11 =3.0.3  # allow_outdated, 3.1.0 constrains pybind11-abi ==12 but libmambapy needs ==11
-  - click =8.4.1  # allow_outdated, conda-recipe-manager 0.10.6 needs <=8.4.1
+  - click =8.5.1
   - typer =0.29.4
   - typing-extensions =4.16.0
   - pyrefly =1.5.0  # allow_outdated, 1.5.1 has no osx-64 build
