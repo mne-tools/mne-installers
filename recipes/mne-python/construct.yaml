@@ -294,11 +294,6 @@ specs:
   - mypy =2.4.1
   - towncrier =26.9.0
   - vulture =2.16
-  - grayskull =3.2.0
-  - conda-recipe-manager =0.10.6
-  - conda-build =26.11.0
-  - rattler-build =0.81.0
-  - conda-smithy =2026.12.2
   - menuinst =2.5.2
   - cmake =4.5.1  # scipy
   - pkg-config =0.29.2
@@ -351,8 +346,6 @@ specs:
   - ty =1.4.0
   - uv =0.13.9  # allow_outdated, 0.13.10 on macOS needs zstd 1.6 but libarrow 26.0.x is still on zstd 1.5
   - python-uv =0.13.9  # allow_outdated, uv dist-info for pip, must match uv
-  - pythran =0.19.0  # [not win]  # pulls in clang, scipy
-  - gfortran =16.2.0  # [not win]  # scipy
   - git =2.56.1  # [win]
   - make =4.4.1  # [win]
   - pyobjc-core =13.1  # [osx]
@@ -367,3 +360,14 @@ specs:
   # Size considerations (must stay under 2GB for releases and Windows!):
   # - r-base and rpy2 add too many dependencies, so we don't add them
   # - constructor adds conda-standalone, which is ~50 MB
+  # - The following are too large to distribute to everyone (about 300 MB on Linux), so
+  #   people who need them should install them with conda:
+  #   Compilers (to build SciPy)
+  #   - pythran
+  #   - gfortran
+  #   Conda packaging tools
+  #   - grayskull
+  #   - conda-recipe-manager
+  #   - conda-build
+  #   - rattler-build
+  #   - conda-smithy
