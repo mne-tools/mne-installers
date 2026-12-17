@@ -203,7 +203,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-latest]
+        # The Intel test is slow, so PRs skip it (failures on main open an issue, see notify)
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["macos-latest"]' || '["macos-15-intel", "macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     env:
