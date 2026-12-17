@@ -13,9 +13,9 @@ else
 fi
 
 # spyder dies without this set on Windows
-SYSTEM=$(expr substr $(uname -s) 1 10)
+SYSTEM=$(uname -s)
 echo "System: $SYSTEM"
-if [ "$SYSTEM" == "MINGW64_NT" ]; then
+if [[ "$SYSTEM" == "MINGW64_NT"* ]]; then
     echo "Setting HOMEPATH to $(pwd)"
     export HOMEPATH=$(pwd)
 fi

@@ -223,6 +223,8 @@ jobs:
         run: |
           sudo installer -verbose -pkg ${MNE_INSTALLER_NAME} -target / \
             || ( tail -n 30 /var/log/install.log  && exit 1 ) # display last log messages on error
+          # Timestamped steps, to see what is slow
+          grep -E "ℹ️|Preparing packages|Installing packages|Installation is available" /var/log/install.log || true
       - run: ./tools/export_frozen_env_def.sh
       - uses: actions/upload-artifact@v7
         with:

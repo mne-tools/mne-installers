@@ -36,7 +36,9 @@ logger -p 'install.info' "ℹ️ Moving root MNE .app bundles from $APP_DIR to $
 $PERMS mv "$APP_DIR"/*\(MNE\).app "$MNE_APP_DIR"/
 
 logger -p 'install.info' "ℹ️ Fixing permissions of MNE .app bundles in $MNE_APP_DIR: new owner will be ${USER_FROM_HOMEDIR}."
-$PERMS chown -R "$USER_FROM_HOMEDIR" "$MNE_APP_DIR"
+# Not recursive for MNE_APP_DIR, as it contains the conda environment (done below)
+$PERMS chown "$USER_FROM_HOMEDIR" "$MNE_APP_DIR"
+$PERMS chown -R "$USER_FROM_HOMEDIR" "$MNE_APP_DIR"/*.app
 
 MNE_ICON_PATH="$PREFIX/Menu/mne.png"
 logger -p 'install.info' "ℹ️ Setting custom folder icon for $MNE_APP_DIR and $MNE_APP_DIR_ROOT to $MNE_ICON_PATH."
@@ -83,7 +85,12 @@ logger -p 'install.info' "ℹ️ Fixing permissions of entire conda environment 
 chown -R "$USER_FROM_HOMEDIR" "${PREFIX}"
 
 logger -p 'install.info' "ℹ️ Running mne sys_info."
-${DSTBIN}/conda run mne sys_info || true
+# As root this would create a ~/.matplotlib that the user cannot write to
+AS_USER=""
+if [[ "$(id -u)" == "0" ]]; then
+    AS_USER="sudo -H -u $USER_FROM_HOMEDIR"
+fi
+$AS_USER ${DSTBIN}/conda run mne sys_info || true
 
 logger -p 'install.info' "ℹ️ Opening in Finder ${MNE_APP_DIR}/."
 open -R "${MNE_APP_DIR}/"
