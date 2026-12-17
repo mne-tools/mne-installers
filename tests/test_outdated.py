@@ -198,6 +198,7 @@ mne_dep_names = [re.split(r"[;<>=! \[]", dep)[0].replace("_", "-") for dep in mn
 # Fix a few
 pypi_to_conda = {
     "matplotlib": "matplotlib-base",
+    "vtk": "vtk-base",
     "neo": "python-neo",
     "jupyter-client": "jupyter_client",
     "memory-profiler": "memory_profiler",
