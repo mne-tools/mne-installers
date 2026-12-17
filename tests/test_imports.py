@@ -85,6 +85,7 @@ mod_map = {  # for import test, need map from conda-forge line/name to importabl
 }
 ver_map = {  # for __version__, need map from importable name to conda-forge line/name
     "matplotlib": "matplotlib-base",
+    "vtk": "vtk-base",
     "spyder": "spyder-base",  # we install spyder-base, not spyder
 }
 ignore = list(parsed.ignore) + [

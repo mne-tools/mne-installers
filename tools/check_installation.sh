@@ -52,6 +52,9 @@ if [[ "$MNE_MACHINE" == "macOS" ]]; then
     APP_DIR=/Applications/MNE-Python/${MNE_INSTALLER_VERSION}
     [ `ls -ld ${APP_DIR} | awk 'NR==1 {print $3}'` == "$USER" ] || exit 1
 
+    echo "Checking that the post-install script left ~/.matplotlib owned by $USER"
+    test "$(stat -f%Su ~/.matplotlib)" == "$USER" || exit 1
+
     echo "Checking that the installed Python is a binary for the correct CPU architecture"
     if [[ "$MACOS_ARCH" == "Intel" ]]; then
         python -c "import platform; assert platform.machine() == 'x86_64'" || exit 1
