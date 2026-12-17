@@ -123,6 +123,11 @@ python -c "from qtpy.QtWidgets import QApplication, QWidget; app = QApplication(
 python -c "import qtpy; assert qtpy.API_NAME == 'PySide6', qtpy.API_NAME"
 echo "::endgroup::"
 
+echo "::group::Checking that vtk is not installed"
+# We only want vtk-base, vtk adds C++ dev packages like the Boost headers (200 MB)
+python -c "import sys, pathlib; bad = list(pathlib.Path(sys.prefix, 'conda-meta').glob('vtk-[0-9]*.json')); assert not bad, bad"
+echo "::endgroup::"
+
 echo "::group::Checking the deployed environment variables were set correctly upon environment activation"
 conda env config vars list
 if [[ "$MNE_MACHINE" == "macOS" && "$MACOS_ARCH" == "Intel" ]]; then
