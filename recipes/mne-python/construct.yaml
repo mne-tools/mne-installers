@@ -80,7 +80,7 @@ specs:
   # Python
   - pip =26.3.1
   - wheel =0.48.0
-  - conda =26.11.0
+  - conda =26.11.1
   - mamba =2.10.0
   - libmamba =2.10.0
   # MNE ecosystem
@@ -245,7 +245,7 @@ specs:
   - pyvistaqt =0.14.2
   - trame =3.13.2  # allow_outdated, mne 1.13.2 needs <4
   - trame-client =3.13.6  # allow_outdated, mne 1.13.2 needs <4
-  - trame-pyvista =0.3.7
+  - trame-pyvista =0.3.8
   - anywidget =0.11.0  # from trame-pyvista jupyter extra
   - psygnal =0.17.0  # from anywidget
   - trame-server =3.15.0  # allow_outdated, mne 1.13.2 needs <4
