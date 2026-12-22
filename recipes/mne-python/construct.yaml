@@ -117,7 +117,7 @@ specs:
   - meegkit =0.2.0
   - eeg_positions =2.1.2
   - curryreader =0.1.2
-  - rsatoolbox =0.3.2
+  - rsatoolbox =1.0.0
   # MRI
   - surfa =0.6.3
   - fsleyes =1.20.2
@@ -178,7 +178,7 @@ specs:
   - quantities =0.17.0
   - tinycss2 =1.4.0  # allow_outdated, the bleach css extra via nbconvert needs <1.5
   - decorator =5.3.2
-  - filelock =4.6.0
+  - filelock =4.7.0
   - lazy-loader =0.6
   - packaging =26.4
   - pooch =1.9.0
@@ -255,7 +255,7 @@ specs:
   - nest-asyncio2 =1.7.4
   - termcolor =3.4.0
   - defusedxml =0.7.1
-  - imageio =2.38.2
+  - imageio =2.39.0
   - ipyevents =2.0.4
   - ipython =9.19.1
   - jinja2 =3.1.6
@@ -291,19 +291,19 @@ specs:
   - twine =7.0.0
   - hatchling =1.33.0
   - hatch-vcs =0.5.0
-  - mypy =2.4.1
+  - mypy =2.5.0
   - towncrier =26.9.0
   - vulture =2.16
   - menuinst =2.5.2
   - cmake =4.5.1  # scipy
   - pkg-config =0.29.2
-  - meson =1.12.1  # matplotlib, scipy
+  - meson =1.13.0  # matplotlib, scipy
   - meson-python =0.22.1
   - abi3audit =0.0.26
   - cibuildwheel =4.4.0
   - pybind11 =3.0.3  # allow_outdated, 3.1.0 constrains pybind11-abi ==12 but libmambapy needs ==11
   - click =8.5.1
-  - typer =0.29.4
+  - typer =0.29.5
   - typing-extensions =4.16.0
   - pyrefly =1.5.0  # allow_outdated, 1.5.1 has no osx-64 build
   - libffi =3.7.0
@@ -343,7 +343,7 @@ specs:
   - opencv =5.0.0=headless*_8  # [linux]  # allow_outdated, newest linux build on hdf5 1.14; same libmatio reason
   - tornado =6.6.2  # [not (osx and x86_64)]
   - tornado =6.5.8  # [osx and x86_64]  # allow_outdated, 6.6.1 has no osx-64 cp313 build
-  - ty =1.4.0
+  - ty =1.5.0
   - uv =0.13.9  # allow_outdated, 0.13.10 on macOS needs zstd 1.6 but libarrow 26.0.x is still on zstd 1.5
   - python-uv =0.13.9  # allow_outdated, uv dist-info for pip, must match uv
   - git =2.56.1  # [win]
