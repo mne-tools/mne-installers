@@ -117,7 +117,7 @@ specs:
   - meegkit =0.2.0
   - eeg_positions =2.1.2
   - curryreader =0.1.2
-  - rsatoolbox =0.3.2
+  - rsatoolbox =1.0.0
   # MRI
   - surfa =0.6.3
   - fsleyes =1.20.2
@@ -255,7 +255,7 @@ specs:
   - nest-asyncio2 =1.7.4
   - termcolor =3.4.0
   - defusedxml =0.7.1
-  - imageio =2.38.2
+  - imageio =2.39.0
   - ipyevents =2.0.4
   - ipython =9.19.1
   - jinja2 =3.1.6
@@ -297,7 +297,7 @@ specs:
   - menuinst =2.5.2
   - cmake =4.5.1  # scipy
   - pkg-config =0.29.2
-  - meson =1.12.1  # matplotlib, scipy
+  - meson =1.13.0  # matplotlib, scipy
   - meson-python =0.22.1
   - abi3audit =0.0.26
   - cibuildwheel =4.4.0
