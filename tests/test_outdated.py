@@ -150,8 +150,9 @@ def get_conda_json(package):
     return json
 
 
-# The subdirs we actually build installers for
-SUBDIRS = ("noarch", "linux-64", "osx-64", "osx-arm64", "win-64")
+# The platforms we actually build installers for, and the subdirs they install from
+PLATFORMS = ("linux-64", "osx-64", "osx-arm64", "win-64")
+SUBDIRS = ("noarch",) + PLATFORMS
 
 
 @functools.cache
@@ -165,21 +166,22 @@ def repodata_filenames(subdir):
     return set(re.findall(rb'"([^"]+\.(?:conda|tar\.bz2))":\{', data))
 
 
-def in_repodata(basenames):
-    """Check that conda can see a version's files, not just that they were uploaded.
+def platforms_in_repodata(basenames):
+    """Get the platforms that conda can install a version's files on.
 
     Anaconda.org lists a file the moment it is uploaded, and the file can be downloaded
     soon after, but conda cannot install it until it is in the channel's repodata.json,
-    which can lag by an hour or more. Bumping to such a version makes the constructor
-    run fail with PackagesNotFoundError, so we have to ask the repodata.
+    which can lag by an hour or more. Some platforms' builds can also be missing
+    entirely for days. Bumping to such a version makes the constructor run fail with
+    PackagesNotFoundError, so we have to ask the repodata for every platform.
     """
     # One file per subdir is enough, as some builds are later removed from the repodata
-    found = {}
+    subdirs = set()
     for basename in basenames:
         subdir, filename = basename.split("/")
-        if subdir in SUBDIRS and not found.get(subdir):
-            found[subdir] = filename.encode() in repodata_filenames(subdir)
-    return all(found.values())
+        if subdir in SUBDIRS and filename.encode() in repodata_filenames(subdir):
+            subdirs.add(subdir)
+    return set(PLATFORMS) if "noarch" in subdirs else subdirs
 
 
 # Check to make sure we have all packages we need
@@ -263,12 +265,23 @@ for package in packages:
         candidates.setdefault(file["version"], []).append(file["basename"])
 
     version = "0.0"
+    needed = None
     for candidate in sorted(candidates, key=packaging.version.parse, reverse=True):
-        # What we already build with is installable by definition, no need to ask
-        if candidate == package.version_spec or in_repodata(candidates[candidate]):
+        # What we already build with is installable by definition, and a held-back
+        # line is never bumped, so neither needs asking
+        if candidate == package.version_spec or package.allow_outdated:
             version = candidate
             break
-        print(f"  {package.name.ljust(LJUST)} … {candidate} not in repodata yet")
+        # A newer version must be installable everywhere the current one is
+        if needed is None:
+            needed = platforms_in_repodata(candidates.get(package.version_spec, []))
+        have = platforms_in_repodata(candidates[candidate])
+        if have and needed <= have:
+            version = candidate
+            break
+        print(
+            f"  {package.name.ljust(LJUST)} … {candidate} not on all our platforms yet"
+        )
 
     assert version != "0.0", f"Did not find a valid version for {package.name}"
 
