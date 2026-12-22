@@ -295,7 +295,7 @@ specs:
   - towncrier =26.9.0
   - vulture =2.16
   - menuinst =2.5.2
-  - cmake =4.5.2  # scipy
+  - cmake =4.5.1  # scipy
   - pkg-config =0.29.2
   - meson =1.12.1  # matplotlib, scipy
   - meson-python =0.22.1
