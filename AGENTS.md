@@ -135,7 +135,8 @@ in hours and every added check runs several times per PR.
 - `.github/workflows/` — `build.yml` builds and tests all installers on every PR and
   push, creates a GitHub release on tag pushes, creates a draft release when a push to
   `main` carries a version that has no tag yet, and opens an issue when a build on
-  `main` fails; `update_deps.yml` runs `test_outdated.py` weekly and opens a bot PR;
+  `main` fails; `update_deps.yml` runs `test_outdated.py` weekly and opens a bot PR
+  (or an issue when it fails);
   `bump_mne.yml` opens a bot PR running `tools/bump_version.py` when a new `mne` is
   installable from conda-forge; `automerge.yml` merges bot PRs except that one when
   green.
@@ -212,7 +213,7 @@ recipe changes are validated by opening a PR and letting CI build all platforms.
 quick local check of the `specs` list against conda-forge:
 
 ```bash
-python tests/test_outdated.py    # exits 1 if anything is outdated; read the diff
+python tests/test_outdated.py    # exits 3 if it updated everything itself, 1 on other problems
 ```
 
 Lint and format (ruff, yamllint) run via pre-commit:

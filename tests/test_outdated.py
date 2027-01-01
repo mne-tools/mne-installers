@@ -332,12 +332,12 @@ if outdated:
             ]
         )
     )
-    exit_code = 1
+    exit_code = exit_code or 3  # fixed below, unlike the above (or a crash, also 1)
 else:
     print("\nEverything is up to date.")
 
 if __name__ == "__main__":
-    if exit_code == 1:  # stuff needs updating
+    if outdated:
         print("Updating .yaml file.")
         orig_recipe = recipe  # keep a copy for comparison in testing
         for package in outdated:

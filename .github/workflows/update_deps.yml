@@ -14,6 +14,7 @@ on:  # yamllint disable-line rule:truthy
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   update:
@@ -38,11 +39,12 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install packaging requests pyyaml
-      # Exits 1 whenever anything needs updating (including packages it cannot
-      # fix itself), so look at the diff rather than the exit status
+      # Exits 3 when it could update everything itself. Anything else is a failure, but
+      # the next steps still open a PR with whatever it did update
       - name: Run the updater
-        run: python -u tests/test_outdated.py || true
+        run: python -u tests/test_outdated.py || [[ $? == 3 ]]
       - name: Check for changes
+        if: ${{ !cancelled() }}
         id: changed
         run: |
           if git diff --quiet -- recipes/mne-python/construct.yaml; then
@@ -54,7 +56,7 @@ jobs:
       # Auto-merge is not enabled here: automerge.yml picks the PR up because
       # it is authored by mne-bot, so all of that logic lives in one place
       - name: Open or update the mne-bot PR
-        if: steps.changed.outputs.changed == 'true'
+        if: ${{ !cancelled() && steps.changed.outputs.changed == 'true' }}
         run: |
           git config user.name "mne-bot"
           git config user.email "50266005+mne-bot@users.noreply.github.com"
@@ -80,3 +82,15 @@ jobs:
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/${PR_URL##*/}" -F body=@deps_body.md --silent
           fi
           echo "PR: $PR_URL" >> $GITHUB_STEP_SUMMARY
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: "Weekly dependency update failed"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          OPEN=$(gh issue list --state open --search "$TITLE in:title" --json title --jq 'map(select(.title == env.TITLE)) | length')
+          if [[ "$OPEN" == "0" ]]; then
+            gh issue create --title "$TITLE" --body "See $RUN_URL"
+          fi
