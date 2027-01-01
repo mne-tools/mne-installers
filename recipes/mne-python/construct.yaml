@@ -113,7 +113,7 @@ specs:
   - autoreject =0.5.2
   - antio =0.7.1
   - hedtools =1.3.0
-  - wfdb =7.2.0
+  - wfdb =7.2.1
   - meegkit =0.2.0
   - eeg_positions =2.2.0
   - curryreader =0.1.2
