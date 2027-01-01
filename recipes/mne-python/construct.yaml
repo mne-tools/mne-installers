@@ -99,7 +99,7 @@ specs:
   - mne-qt-browser =0.7.5
   - mne-connectivity =0.9.0
   - mne-denoise =0.0.3
-  - mne-faster =1.2.2
+  - mne-faster =1.3.0
   - mne-nirs =0.7.3
   - mne-features =0.3.2
   - mne-rsa =1.0
@@ -113,9 +113,9 @@ specs:
   - autoreject =0.5.2
   - antio =0.7.1
   - hedtools =1.3.0
-  - wfdb =6.3.0
+  - wfdb =7.2.0
   - meegkit =0.2.0
-  - eeg_positions =2.1.2
+  - eeg_positions =2.2.0
   - curryreader =0.1.2
   - rsatoolbox =1.0.0
   # MRI
@@ -148,7 +148,7 @@ specs:
   - pyprep =0.10.0
   - python-picard =0.8.3
   - jamica =0.4.0
-  - pybv =0.8.1
+  - pybv =1.0.0
   - pymef =1.4.8
   - pybvrf =0.2.0
   - edfio =0.4.18
@@ -176,7 +176,7 @@ specs:
   - noqt5 =1.0
   - libgfortran5 =16.2.0
   - quantities =0.17.0
-  - tinycss2 =1.4.0  # allow_outdated, the bleach css extra via nbconvert needs <1.5
+  - tinycss2 =1.4.0  # allow_outdated, bleach 6.4.0 constrains it to <1.5
   - decorator =5.3.2
   - filelock =4.7.0
   - lazy-loader =0.6
@@ -231,15 +231,15 @@ specs:
   # matplotilb is just matplotlib-base, tornado, and pyqt
   # https://github.com/conda-forge/matplotlib-feedstock/blob/main/recipe/meta.yaml
   - matplotlib-base =3.11.2
-  - pyside6 =6.12.0  # allow_outdated, 6.12.1 needs pcre2 10.49, which conflicts with graphviz 14.1.2 and on Linux also with fsleyes via wxpython and gtk3
-  - pcre2 =10.47  # allow_outdated, held back with pyside6 6.12.0, see above
+  - pyside6 =6.12.1
+  - pcre2 =10.49  # allow_outdated, libglib and qt6-main are still built against 10.49
   - ipympl =0.10.0
   - qtpy =2.4.3
   - seaborn =0.13.2
-  - plotly =7.2.0
-  - vtk-base =9.7.2
+  - plotly =7.3.0
+  - vtk-base =9.7.3
   - lightgbm =4.7.0  # from yasa
-  - proj =9.9.0  # allow_outdated, 9.9.1 needs libsqlite 3.55 on icu 79 but qt6-main 6.12.0 with pcre2 10.47 is on icu 78
+  - proj =9.9.1
   - ipywidgets =8.1.9
   - pyvista =0.49.3
   - pyvistaqt =0.14.2
@@ -268,20 +268,21 @@ specs:
   - pyopengl =4.0.0
   - pyqtgraph =0.14.0
   # Development
-  - pygments =2.21.0
+  - pygments =2.21.1
   - psutil =7.2.2
   - memory_profiler =0.61.0
   - gh =2.108.0
   - setuptools_scm =10.3.4
-  - pytest =9.0.3  # allow_outdated, bugs with indirect=True
+  - pytest =9.2.0
   - pytest-cov =7.1.0
   - pytest-qt =4.5.0
   - pytest-rerunfailures =16.6.1
   - pytest-timeout =2.4.0
   - pytest-xdist =3.9.0
   - pre-commit =4.7.0
-  - prek =0.6.1
-  - ruff =0.16.10  # allow_outdated, 0.17.0 dropped its dist-info so pip sees it as missing (conda-forge/ruff-feedstock#361)
+  - prek =0.6.2
+  - ruff =0.17.8
+  - python-ruff =0.17.8  # ruff dist-info for pip
   - check-manifest =0.51
   - refleak =0.2.2
   - codespell =2.4.3
@@ -293,27 +294,27 @@ specs:
   - hatch-vcs =0.5.0
   - mypy =2.5.0
   - towncrier =26.9.0
-  - vulture =2.16
+  - vulture =2.17
   - menuinst =2.5.2
   - cmake =4.5.1  # scipy
   - pkg-config =0.29.2
-  - meson =1.13.0  # matplotlib, scipy
+  - meson =1.13.1  # matplotlib, scipy
   - meson-python =0.22.1
   - abi3audit =0.0.26
   - cibuildwheel =4.4.0
-  - pybind11 =3.0.3  # allow_outdated, 3.1.0 constrains pybind11-abi ==12 but libmambapy needs ==11
+  - pybind11 =3.1.0
   - click =8.5.1
-  - typer =0.29.5
+  - typer =0.35.0
   - typing-extensions =4.16.0
-  - pyrefly =1.5.0  # allow_outdated, 1.5.1 has no osx-64 build
+  - pyrefly =1.5.3
   - libffi =3.7.0
   # Doc building
   - docutils =0.22.4  # allow_outdated, sphinx 9.2.0 needs docutils <0.23
   - numpydoc =1.11.0
-  - pydata-sphinx-theme =0.25.0
-  - graphviz =14.1.2
+  - pydata-sphinx-theme =0.26.0
+  - graphviz =16.1.2
   - python-graphviz =0.21
-  - selenium =4.54.0  # allow_outdated, 4.55.0 needs zstd 1.6 but pyarrow 26.0.0 and uv 0.13.9 are on zstd 1.5
+  - selenium =4.55.0
   - pysocks =1.7.1  # from selenium via the urllib3 socks extra
   - sphinx =9.2.0
   - sphinx-design =0.8.0
@@ -322,30 +323,26 @@ specs:
   - sphinx-copybutton =0.5.2
   - sphinxcontrib-youtube =1.5.0
   - sphinxcontrib-towncrier =0.5.0a0
-  - intersphinx-registry =0.2612.2
+  - intersphinx-registry =0.2612.24
   - jupyterlite =0.8.8  # allow_outdated, jupyterlite-sphinx 0.23.0 needs jupyterlite-core <0.9
-  - jupyterlite-pyodide-kernel =0.8.7  # allow_outdated, must match jupyterlite 0.8
+  - jupyterlite-pyodide-kernel =0.8.8  # allow_outdated, must match jupyterlite 0.8
   - pyodide-lock =0.2.1  # jupyterlite-pyodide-kernel lock
   - jupyterlite-sphinx =0.23.0
   # vvv This line is special so we know what packages to ignore in our JSON version
   # vvv test, do not change it!
   # OS-specific
-  - python =3.14.8  # [not (osx and x86_64)]  # allow_outdated, 3.15 needs vtk-base py315 builds
+  - python =3.14.11  # [not (osx and x86_64)]  # allow_outdated, 3.15 needs alphacsc py315 builds and pyvista-js to allow it. Bump 3.14.x by hand, other packages need its zstd
   - python =3.13.16  # [osx and x86_64]  # allow_outdated, onnx
-  - pyarrow =26.0.0  # allow_outdated, 26.0.1 needs libabseil 20260817 but opencv (via libopenvino) is on 20260526
+  - pyarrow =26.0.1
   - python_abi =3.14  # [not (osx and x86_64)]  # allow_outdated, must match python
   - python_abi =3.13  # [osx and x86_64]  # allow_outdated, onnx
-  - onnxruntime =1.32.0  # [win or (osx and arm64)]
-  - onnxruntime =1.31.1  # [linux]  # allow_outdated, 1.32.0 needs libabseil 20260817 but opencv build _8 uses 20260526
+  - onnxruntime =1.32.0  # [not (osx and x86_64)]
   - onnxruntime =1.22.2  # [osx and x86_64]  # allow_outdated, last version they made
-  - opencv =5.1.0  # [osx]
-  - opencv =5.0.0  # [win]  # allow_outdated, until libmatio, via openmeeg, has hdf5 2 builds on win-64
-  - opencv =5.0.0=headless*_8  # [linux]  # allow_outdated, newest linux build on hdf5 1.14; same libmatio reason
-  - tornado =6.6.2  # [not (osx and x86_64)]
-  - tornado =6.5.8  # [osx and x86_64]  # allow_outdated, 6.6.1 has no osx-64 cp313 build
+  - opencv =5.1.0
+  - tornado =6.6.2
   - ty =1.5.0
-  - uv =0.13.9  # allow_outdated, 0.13.10 on macOS needs zstd 1.6 but libarrow 26.0.x is still on zstd 1.5
-  - python-uv =0.13.9  # allow_outdated, uv dist-info for pip, must match uv
+  - uv =0.13.17  # allow_outdated, 0.14.0 has no osx-64 build
+  - python-uv =0.13.17  # allow_outdated, uv dist-info for pip, must match uv
   - git =2.56.1  # [win]
   - make =4.4.1  # [win]
   - pyobjc-core =13.1  # [osx]
